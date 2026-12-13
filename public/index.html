@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Giveaway Live TikTok</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar glass">
+    <h1 class="brand">Giveaway Live</h1>
+    <div class="status-group">
+      <span id="statusPill" class="pill disconnected"><span class="dot"></span><span id="statusText">Disconnected</span></span>
+      <span class="pill">Penonton <span id="viewerCount">–</span></span>
+    </div>
+    <div class="topbar-actions">
+      <button id="muteBtn" class="btn ghost" type="button" aria-pressed="false">Suara: nyala</button>
+      <button id="overlayTransparentBtn" class="btn ghost" type="button">Overlay transparan</button>
+      <button id="overlayGreenBtn" class="btn ghost" type="button">Overlay chroma</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="panel glass settings">
+      <h2>Koneksi TikTok Live</h2>
+      <form id="connectForm">
+        <label for="usernameInput">Username TikTok (tanpa @)</label>
+        <input id="usernameInput" type="text" placeholder="contoh: tokoku.official" autocomplete="off" spellcheck="false" maxlength="31">
+        <div class="row">
+          <button id="connectBtn" class="btn primary" type="submit">Connect</button>
+          <button id="disconnectBtn" class="btn ghost" type="button" disabled>Disconnect</button>
+        </div>
+      </form>
+      <p id="statusMessage" class="hint" role="status">Belum terhubung</p>
+
+      <h2>Pengaturan</h2>
+      <label for="keywordInput">Kata kunci pendaftaran</label>
+      <input id="keywordInput" type="text" value="!ikut" maxlength="30" autocomplete="off" spellcheck="false">
+      <label for="durationInput">Durasi klaim (detik)</label>
+      <input id="durationInput" type="number" min="5" max="600" value="30">
+      <label for="perRoundInput">Tersingkir per putaran</label>
+      <input id="perRoundInput" type="number" min="1" max="20" value="1">
+      <label for="speedInput">Kecepatan eliminasi</label>
+      <select id="speedInput">
+        <option value="pelan">Pelan</option>
+        <option value="normal" selected>Normal</option>
+        <option value="cepat">Cepat</option>
+      </select>
+      <p id="estimateHint" class="hint"></p>
+
+      <h2>Kontrol Giveaway</h2>
+      <button id="drawBtn" class="btn primary big" type="button">Mulai Eliminasi</button>
+      <div class="row">
+        <button id="resetBtn" class="btn ghost" type="button">Reset Peserta</button>
+        <button id="clearHistoryBtn" class="btn ghost" type="button">Clear History</button>
+      </div>
+
+      <details class="demo">
+        <summary>Mode uji (tanpa live)</summary>
+        <p class="hint">Peserta tes dihapus otomatis saat terhubung ke LIVE.</p>
+        <div class="row">
+          <button id="demoAddBtn" class="btn ghost" type="button">+10 peserta tes</button>
+          <button id="demoClaimBtn" class="btn ghost" type="button">Simulasi HADIR</button>
+        </div>
+      </details>
+    </aside>
+
+    <section class="stage">
+      <div class="join-banner glass">
+        <p>Ketik <strong id="keywordLabel">!ikut</strong> di komentar untuk ikut giveaway</p>
+        <div class="counter"><span id="participantCount">0</span> peserta</div>
+      </div>
+
+      <div class="machine glass" id="machine">
+        <p class="remaining" id="remainingBox" hidden><span id="remainingCount">0</span> tersisa</p>
+        <div class="arena" id="arena"></div>
+        <p class="machine-caption" id="machineCaption">Menunggu peserta...</p>
+      </div>
+
+      <div class="participants glass">
+        <h3>Peserta</h3>
+        <ul id="participantList"></ul>
+        <p id="participantEmpty" class="hint">Memuat peserta...</p>
+      </div>
+    </section>
+
+    <aside class="panel glass history">
+      <h2>Riwayat Pemenang</h2>
+      <ol id="historyList"></ol>
+      <p id="historyEmpty" class="hint">Belum ada pemenang.</p>
+    </aside>
+  </main>
+
+  <div id="floatLayer" class="float-layer" aria-hidden="true"></div>
+
+  <div id="winnerModal" class="winner-modal" hidden>
+    <div class="winner-card glass" id="winnerCard" role="dialog" aria-modal="true" aria-labelledby="winnerName" tabindex="-1">
+      <p class="winner-label">Pemenang</p>
+      <div id="winnerAvatar"></div>
+      <h2 id="winnerName">Nama pemenang</h2>
+      <p id="winnerUsername" class="winner-username"></p>
+
+      <div id="claimBox" class="claim-box">
+        <p>Ketik <strong>HADIR</strong> di komentar sekarang!</p>
+        <div class="timer" id="timerText">30</div>
+        <div class="progress"><div id="timerBar"></div></div>
+      </div>
+
+      <div id="verifiedBox" class="result-box verified" hidden>
+        <svg class="check" viewBox="0 0 52 52" aria-hidden="true">
+          <circle cx="26" cy="26" r="24"/>
+          <path d="M14 27l8 8 16-17"/>
+        </svg>
+        <p>TERVERIFIKASI / SAH!</p>
+      </div>
+
+      <div id="expiredBox" class="result-box expired" hidden>
+        <p>Waktu habis, hadiah hangus</p>
+      </div>
+
+      <div class="row host-only">
+        <button id="againBtn" class="btn primary" type="button">Elim ulang</button>
+        <button id="cancelDrawBtn" class="btn ghost" type="button">Batalkan</button>
+        <button id="cardMuteBtn" class="btn ghost" type="button">Suara: nyala</button>
+        <button id="closeWinnerBtn" class="btn ghost" type="button">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <p id="viewOnlyNote" class="view-only-note">Mode hanya-lihat. Buka halaman ini sekali dengan <code>?key=KUNCI_ADMIN</code> untuk mengontrol giveaway.</p>
+  <p id="serverNotice" class="server-notice" role="alert" hidden>Server terputus, hitungan dijeda di layar. Halaman akan tersambung otomatis saat server menyala lagi.</p>
+  <div id="toast" class="toast" role="alert"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.4/dist/confetti.browser.min.js"></script>
+  <script src="config.js"></script>
+  <script>
+    // Muat klien Socket.IO dari server giveaway (bisa beda alamat dari halaman ini), lalu jalankan aplikasi.
+    (function () {
+      var client = document.createElement('script');
+      client.src = (window.GIVEAWAY_SERVER || '') + '/socket.io/socket.io.js';
+      client.onload = function () {
+        var app = document.createElement('script');
+        app.src = 'app.js';
+        document.body.appendChild(app);
+      };
+      client.onerror = function () {
+        var notice = document.getElementById('serverNotice');
+        notice.hidden = false;
+        notice.textContent = 'Tidak bisa menjangkau server giveaway. Periksa alamat server di config.js dan pastikan server menyala.';
+      };
+      document.body.appendChild(client);
+    })();
+  </script>
+</body>
+</html>
