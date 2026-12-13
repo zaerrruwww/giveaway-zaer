@@ -1,0 +1,18 @@
+# Blueprint Render untuk SERVER giveaway (bukan tampilan Vercel).
+services:
+  - type: web
+    name: giveaway-server
+    runtime: node
+    plan: starter            # paket gratis biasanya tidur saat sepi, itu memutus siaran. Cek kebijakan terbaru Render.
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: HOST
+        value: 0.0.0.0
+      - key: ADMIN_KEY
+        generateValue: true   # lihat nilainya di Render > Environment, itu kunci untuk ?key=
+      - key: ALLOWED_ORIGINS
+        sync: false           # isi dengan alamat Vercel Anda, mis. https://giveaway.vercel.app
